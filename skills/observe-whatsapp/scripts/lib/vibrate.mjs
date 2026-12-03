@@ -196,14 +196,26 @@ export function print(value) {
   process.stdout.write(`${JSON.stringify(value, null, 2)}\n`);
 }
 
-/** Run a script's main, printing a structured error on failure. */
-export async function run(main, usage) {
+/**
+ * Run a script's main, printing a structured error on failure.
+ * `positionals` = how many bare words the script takes (a command such as
+ * `list`). Anything beyond is refused: it is almost always a value with a
+ * space that was not quoted (`--text Hello there` would send only "Hello").
+ */
+export async function run(main, usage, { positionals = 0 } = {}) {
   const args = parseArgs();
   if (args.help || args.h) {
     process.stdout.write(`${usage.trim()}\n`);
     return;
   }
   try {
+    if (args._.length > positionals) {
+      const extra = args._.slice(positionals).join(" ");
+      throw new VibrateError(
+        `Unexpected "${extra}". Put values that contain spaces in quotes, e.g. --text "Hello there" or --button "yes:Sounds good"`,
+        { code: "USAGE" },
+      );
+    }
     const result = await main(args);
     if (result !== undefined) print(result);
   } catch (error) {

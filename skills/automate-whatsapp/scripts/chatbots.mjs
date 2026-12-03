@@ -67,4 +67,4 @@ run(async (args) => {
     default:
       throw new VibrateError("Pick a command: list, get, create, update, publish or pause", { code: "USAGE" });
   }
-}, USAGE);
+}, USAGE, { positionals: 1 });

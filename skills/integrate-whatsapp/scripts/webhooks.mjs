@@ -39,4 +39,4 @@ run(async (args) => {
     return created;
   }
   throw new VibrateError("Pick a command: list, create, delete or sample", { code: "USAGE" });
-}, USAGE);
+}, USAGE, { positionals: 1 });

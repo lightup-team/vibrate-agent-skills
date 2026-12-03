@@ -204,3 +204,16 @@ test("health spells out problems per number", async () => {
   assert.equal(out.numbers[0].dailyBusinessInitiatedLimit, 1000);
   assert.equal(out.numbers[1].issues.length, 3);
 });
+
+test("an unquoted value with a space is refused instead of silently cut", async () => {
+  const r = await runScript("integrate-whatsapp", "send-message.mjs", ["--conversation", "c", "--button", "yes:Sounds", "good", "--text", "hi"]);
+  assert.equal(r.code, 1);
+  const out = JSON.parse(r.stderr);
+  assert.equal(out.code, "USAGE");
+  assert.match(out.error, /"good"/);
+  assert.equal(calls.length, 0, "nothing was sent");
+
+  // Commands that take one bare word still work.
+  const ok = await runScript("integrate-whatsapp", "webhooks.mjs", ["list"]);
+  assert.equal(ok.code, 0, ok.stderr);
+});

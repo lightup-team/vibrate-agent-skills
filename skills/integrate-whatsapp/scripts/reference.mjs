@@ -47,4 +47,4 @@ run(async (args) => {
       : TOPIC_SECTIONS[topic].map((key) => (split(markdown).get(key) || []).join("\n").trim()).filter(Boolean).join("\n\n");
   if (!text) throw new VibrateError(`The live reference has no "${topic}" section yet; use the bundled references/ files`);
   process.stdout.write(`${text}\n`);
-}, USAGE);
+}, USAGE, { positionals: 1 });
