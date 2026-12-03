@@ -3,7 +3,7 @@
 Skills that teach coding agents (Claude Code, Codex, Cursor, Copilot and others that read `SKILL.md`) to connect WhatsApp through [Vibrate](https://www.vibrate.co.il), the WhatsApp Business and SMS platform for Israel.
 
 ```bash
-npx skills add ornakash/vibrate-agent-skills
+npx skills add lightup-team/vibrate-agent-skills
 ```
 
 | Skill | For |
