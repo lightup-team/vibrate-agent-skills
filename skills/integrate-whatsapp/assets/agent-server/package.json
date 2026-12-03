@@ -1,0 +1,10 @@
+{
+  "name": "vibrate-whatsapp-agent-example",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Reference AI agent on a WhatsApp number through Vibrate: signed webhook in, Claude, reply out.",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": { "start": "node server.mjs" },
+  "dependencies": { "@anthropic-ai/sdk": "^1.17.0" }
+}

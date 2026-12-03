@@ -1,0 +1,24 @@
+{
+  "nodes": [
+    { "id": "whatsapp-1", "type": "trigger", "data": { "trigger": "*" } },
+    { "id": "block-welcome", "type": "block", "data": { "blockName": "Welcome", "cards": [
+      { "id": "hello", "type": "text", "content": "Hi! This is the Acme shop." },
+      { "id": "menu", "type": "buttons", "buttonsData": { "headerType": "none", "body": "How can we help?",
+          "buttons": [ { "id": "btn-order", "text": "My order" }, { "id": "btn-human", "text": "Talk to a person" } ] } }
+    ] } },
+    { "id": "block-order", "type": "block", "data": { "blockName": "Order", "cards": [
+      { "id": "ask-order", "type": "capture-text", "content": "What is your order number?", "captureVariableName": "order_number" },
+      { "id": "thanks", "type": "text", "content": "Thanks, checking order {{order_number}}." }
+    ] } },
+    { "id": "block-human", "type": "block", "data": { "blockName": "Hand over", "cards": [
+      { "id": "handoff", "type": "set-status", "setStatusData": { "status": "handled", "notifyMessage": "One of us will answer here shortly." } }
+    ] } }
+  ],
+  "edges": [
+    { "source": "whatsapp-1", "target": "block-welcome" },
+    { "source": "block-welcome", "target": "block-order", "sourceHandle": "button-menu-btn-order" },
+    { "source": "block-welcome", "target": "block-human", "sourceHandle": "button-menu-btn-human" },
+    { "source": "block-order", "target": "block-human", "sourceHandle": "default" }
+  ],
+  "variables": [ { "name": "order_number", "displayName": "Order number" } ]
+}

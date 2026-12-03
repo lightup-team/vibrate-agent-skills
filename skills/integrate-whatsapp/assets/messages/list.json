@@ -1,0 +1,22 @@
+{
+  "conversationId": "REPLACE_WITH_CONVERSATION_ID",
+  "type": "list",
+  "text": "Which branch should we send your order to?",
+  "list": {
+    "buttonText": "Choose a branch",
+    "sections": [
+      {
+        "title": "Center",
+        "rows": [
+          { "id": "branch_tlv", "title": "Tel Aviv", "description": "Rothschild 1, open until 22:00" },
+          { "id": "branch_rg", "title": "Ramat Gan", "description": "Bialik 12" }
+        ]
+      },
+      {
+        "title": "North",
+        "rows": [{ "id": "branch_hfa", "title": "Haifa", "description": "Herzl 30" }]
+      }
+    ]
+  },
+  "aiGenerated": true
+}

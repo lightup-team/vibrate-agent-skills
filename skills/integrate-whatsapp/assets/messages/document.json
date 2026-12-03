@@ -1,0 +1,7 @@
+{
+  "conversationId": "REPLACE_WITH_CONVERSATION_ID",
+  "type": "document",
+  "mediaUrl": "https://example.com/invoices/1042.pdf",
+  "fileName": "invoice-1042.pdf",
+  "text": "Here is your invoice"
+}

@@ -1,0 +1,13 @@
+{
+  "name": "vibrate-agent-skills",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Agent skills for WhatsApp through Vibrate: install with npx skills add",
+  "type": "module",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "sync": "node sync-lib.mjs",
+    "test": "node --test \"tests/*.test.mjs\""
+  },
+  "license": "MIT"
+}

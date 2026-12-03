@@ -1,0 +1,13 @@
+{
+  "conversationId": "REPLACE_WITH_CONVERSATION_ID",
+  "type": "buttons",
+  "header": "הזמנה 1042",
+  "text": "ההזמנה שלך מוכנה לאיסוף. מתי נוח לך?",
+  "footer": "אפשר גם לכתוב לנו",
+  "buttons": [
+    { "id": "pickup_today", "title": "היום" },
+    { "id": "pickup_tomorrow", "title": "מחר" },
+    { "id": "talk_to_person", "title": "לדבר עם נציג" }
+  ],
+  "aiGenerated": true
+}
