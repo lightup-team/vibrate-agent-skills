@@ -70,6 +70,7 @@ Message:
 | `text` | the text, caption, body of buttons / list, or tapped title; `null` when none |
 | `media` | `{ url, fileName }` when there is a downloadable https link, else `null` |
 | `interactive` | buttons / list as sent (`{ body, buttons: [{ id, text }] }` or `{ body, sections, buttonText }`), else `null` |
+| `reply` | on a customer's tap (reply button, list row, template quick reply): `{ id, title }`, `id` being the id you gave the button / row; else `null`. Taps stored before 2026-12-03 carry the title as `id` |
 | `status` | outgoing: `pending` \| `sent` \| `delivered` \| `read` \| `failed` |
 | `replyToMessageId` | wamid of the quoted message, else `null` |
 | `timestamp` | ISO-8601 |
