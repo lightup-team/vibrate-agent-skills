@@ -15,6 +15,10 @@
 //       AGENT_INSTRUCTIONS_FILE  optional: a text file with your business instructions
 //       AGENT_MODEL              default claude-opus-5-5
 //       AGENT_WHATSAPP_NUMBER_ID optional: answer only on this number
+//       AGENT_MAX_REPLIES        replies per conversation per 10 minutes, default 8
+//
+// The instructions file goes into the model's prompt, and a customer can try
+// to make the model repeat it: never put secrets, keys or internal-only data in it.
 // Subscribe it: node ../../scripts/webhooks.mjs create --event message.received --url https://YOUR_HOST/vibrate/webhook --secret-file .secret
 //
 // This is a starting point, not production code: the de-duplication set and
@@ -33,6 +37,8 @@ const MODEL = process.env.AGENT_MODEL || "claude-opus-5-5";
 const ONLY_NUMBER = process.env.AGENT_WHATSAPP_NUMBER_ID || null;
 const WEBHOOK_SECRET = process.env.VIBRATE_WEBHOOK_SECRET;
 const HISTORY_LIMIT = 20;
+const MAX_REPLIES = Math.max(1, Number(process.env.AGENT_MAX_REPLIES || 8));
+const REPLY_WINDOW_MS = 10 * 60 * 1000;
 const MAX_BODY_BYTES = 256 * 1024;
 
 if (!WEBHOOK_SECRET) throw new Error("Set VIBRATE_WEBHOOK_SECRET");
@@ -76,6 +82,19 @@ function enqueue(conversationId, task) {
   return next;
 }
 
+// A ceiling per conversation, so one sender writing hundreds of messages
+// cannot turn into hundreds of model calls and replies.
+const replyTimes = new Map(); // conversationId -> recent reply times (ms)
+function underReplyLimit(conversationId) {
+  const now = Date.now();
+  const recent = (replyTimes.get(conversationId) || []).filter((t) => now - t < REPLY_WINDOW_MS);
+  replyTimes.set(conversationId, recent);
+  return recent.length < MAX_REPLIES;
+}
+function countReply(conversationId) {
+  replyTimes.get(conversationId)?.push(Date.now()) ?? replyTimes.set(conversationId, [Date.now()]);
+}
+
 // After a hand-over the agent stays out of the conversation for a day, so it
 // does not talk over the person who picks it up.
 const handedOver = new Map(); // conversationId -> until (ms)
@@ -101,6 +120,7 @@ function toClaudeMessages(history) {
 async function handleIncoming(event) {
   const { conversationId, messageId } = event;
   if ((handedOver.get(conversationId) ?? 0) > Date.now()) return console.log(`[agent] ${conversationId}: handed over, staying quiet`);
+  if (!underReplyLimit(conversationId)) return console.warn(`[agent] ${conversationId}: reply limit reached, staying quiet`);
 
   // "typing..." while we think. Best effort: a failed receipt must not cost the reply.
   await request("POST", `/v1/whatsapp/messages/${encodeURIComponent(messageId)}/read`, {
@@ -155,6 +175,7 @@ async function handleIncoming(event) {
         config: vibrate,
       }),
     );
+    countReply(conversationId);
     console.log(`[agent] ${conversationId}: replied ${sent.messageId}${handoff ? " (asked for a person)" : ""}`);
   } catch (error) {
     if (error instanceof VibrateError && error.code === "WHATSAPP_WINDOW_CLOSED") {
