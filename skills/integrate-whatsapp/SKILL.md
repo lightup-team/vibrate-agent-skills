@@ -48,7 +48,7 @@ A complete, runnable version is `assets/agent-server/` (Node, Claude through the
 
 Behaviour to know before going live:
 - A reply marks an `open` conversation `handled`; a published Vibrate chatbot does not answer `handled` conversations. But the chatbot answers the **first** message of a new conversation before your agent can: if your agent should answer everything, pause the chatbot on that number (see the automate-whatsapp skill, or the app).
-- There is no API yet to assign or close a conversation. To hand over: tell the customer a person will continue, stop replying in that conversation, and alert your team; they answer from the Vibrate inbox.
+- To hand over to people: tell the customer a person will continue, then `node scripts/handoff.mjs to-team --conversation <id> --reason "..."` (add `--group <groupId>` from `handoff.mjs groups` to route it to a team), and stop replying. The reason shows in the conversation timeline. When the matter is done: `handoff.mjs close`.
 - Message `status` events (`delivered`, `read`, `failed`) for replies come through the `whatsapp.status` webhook (the account webhook, turned on in the app under WhatsApp > API & Webhooks).
 
 ### 3. Reply by hand or from a script
@@ -86,6 +86,7 @@ Variables are positional and the count must match the template exactly. `sendMan
 | `WHATSAPP_WINDOW_CLOSED` | outside the 24-hour window | send an approved template |
 | `VALIDATION_ERROR` | the body broke a rule; all problems are in `errors[]` | fix every listed item |
 | `CONVERSATION_NOT_FOUND` | unknown id, or a number this key may not use | list conversations |
+| `GROUP_NOT_FOUND` | unknown rep group | `handoff.mjs groups` |
 | `WHATSAPP_NUMBER_NOT_READY` | the number is not connected to Meta yet | finish connecting it in the app |
 | `WHATSAPP_SEND_FAILED` | WhatsApp refused it; reason in `hints` | fix the message (media link, format) |
 | `FORBIDDEN` | number not assigned to this sub-account key, or no active WhatsApp plan | use the right key / plan |
@@ -100,6 +101,7 @@ Variables are positional and the count must match the template exactly. `sendMan
 | `send-template.mjs` / `send-template-many.mjs` / `batch-status.mjs` | templates to one person / up to 2,000 / batch progress |
 | `send-message.mjs` | free-form reply: text, media, buttons, list |
 | `mark-read.mjs` | read receipt, optional typing indicator |
+| `handoff.mjs` | hand a conversation to the team or a rep group, close it, list rep groups |
 | `conversations.mjs` / `messages.mjs` | conversations, one conversation's state, history |
 | `webhooks.mjs` | REST-hook subscriptions: list, create, delete, sample event |
 | `verify-signature.mjs` | check a captured delivery's signature offline |

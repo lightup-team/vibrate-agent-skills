@@ -16,6 +16,7 @@
 //       AGENT_MODEL              default claude-opus-5-5
 //       AGENT_WHATSAPP_NUMBER_ID optional: answer only on this number
 //       AGENT_MAX_REPLIES        replies per conversation per 10 minutes, default 8
+//       AGENT_HANDOFF_GROUP_ID   optional: rep group a hand-over goes to (GET /v1/whatsapp/groups)
 //
 // The instructions file goes into the model's prompt, and a customer can try
 // to make the model repeat it: never put secrets, keys or internal-only data in it.
@@ -23,8 +24,7 @@
 //
 // This is a starting point, not production code: the de-duplication set and
 // the per-conversation queue live in memory (use your database / a queue when
-// you run more than one instance), and there is no hand-over tooling beyond
-// staying quiet once a person is assigned.
+// you run more than one instance).
 
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
@@ -38,6 +38,7 @@ const ONLY_NUMBER = process.env.AGENT_WHATSAPP_NUMBER_ID || null;
 const WEBHOOK_SECRET = process.env.VIBRATE_WEBHOOK_SECRET;
 const HISTORY_LIMIT = 20;
 const MAX_REPLIES = Math.max(1, Number(process.env.AGENT_MAX_REPLIES || 8));
+const HANDOFF_GROUP_ID = process.env.AGENT_HANDOFF_GROUP_ID || null;
 const REPLY_WINDOW_MS = 10 * 60 * 1000;
 const MAX_BODY_BYTES = 256 * 1024;
 
@@ -185,8 +186,16 @@ async function handleIncoming(event) {
   }
   if (handoff) {
     handedOver.set(conversationId, Date.now() + HANDOVER_QUIET_MS);
-    // The reply told the customer a person will continue. Alert your team here (email, Slack...):
-    // the conversation is in the Vibrate inbox, where a rep can take it over.
+    // The reply told the customer a person will continue: hand the conversation
+    // to the team (AGENT_HANDOFF_GROUP_ID routes it to a rep group), with the
+    // customer's last message as the reason the team sees in the timeline.
+    await request("POST", `/v1/whatsapp/conversations/${encodeURIComponent(conversationId)}/handoff`, {
+      body: {
+        ...(HANDOFF_GROUP_ID ? { groupId: HANDOFF_GROUP_ID } : {}),
+        reason: `AI agent: the customer asked for a person. Last message: ${String(event.text || "").slice(0, 400)}`,
+      },
+      config: vibrate,
+    }).catch((error) => console.error(`[agent] ${conversationId}: hand-over failed:`, error.message));
   }
 }
 

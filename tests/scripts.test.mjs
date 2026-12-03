@@ -217,3 +217,14 @@ test("an unquoted value with a space is refused instead of silently cut", async 
   const ok = await runScript("integrate-whatsapp", "webhooks.mjs", ["list"]);
   assert.equal(ok.code, 0, ok.stderr);
 });
+
+test("handoff hands a conversation to a group with a reason, closes, and lists groups", async () => {
+  await runScript("integrate-whatsapp", "handoff.mjs", ["to-team", "--conversation", "conv-1", "--group", "g1", "--reason", "Wants a refund"]);
+  assert.deepEqual([calls[0].method, calls[0].path, calls[0].body], ["POST", "/v1/whatsapp/conversations/conv-1/handoff", { groupId: "g1", reason: "Wants a refund" }]);
+
+  await runScript("integrate-whatsapp", "handoff.mjs", ["close", "--conversation", "conv-1", "--closing-message", "Thanks"]);
+  assert.deepEqual([calls[1].path, calls[1].body], ["/v1/whatsapp/conversations/conv-1/close", { closingMessage: "Thanks" }]);
+
+  await runScript("integrate-whatsapp", "handoff.mjs", ["groups"]);
+  assert.deepEqual([calls[2].method, calls[2].path], ["GET", "/v1/whatsapp/groups"]);
+});

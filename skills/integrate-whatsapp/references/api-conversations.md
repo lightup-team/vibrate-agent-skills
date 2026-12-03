@@ -77,6 +77,15 @@ Message:
 
 Errors: `400 VALIDATION_ERROR` (bad `limit` or `cursor`), `404 CONVERSATION_NOT_FOUND`.
 
+#### POST /v1/whatsapp/conversations/{conversationId}/handoff
+Hands the conversation to people. Body (all optional): `groupId` (a rep group from `GET /v1/whatsapp/groups`) and `reason` (up to 500 chars, shown to the team in the conversation timeline). With `groupId` the conversation is assigned to that group: its reps see it, and a published chatbot stays out of it while it is assigned. Without, it becomes `open` again in the account's inbox, waiting for a person (a published chatbot answers the next customer message of an open, unassigned conversation: pass a `groupId` or pause the chatbot if that matters). Tell the customer a person will continue BEFORE calling it, then stop replying: afterwards the conversation reads as assigned / open. → `200 { conversationId, status: "open", assigned }`. Errors: `404 CONVERSATION_NOT_FOUND`, `404 GROUP_NOT_FOUND` (unknown group, or another account's), `400 VALIDATION_ERROR` (also a group limited to other numbers), `403 FORBIDDEN`.
+
+#### POST /v1/whatsapp/conversations/{conversationId}/close
+Closes the conversation exactly as closing it in the Vibrate inbox does: the `conversation.closed` event (section 5) with `closedBy: "api"`, the chatbot session ended so the customer starts fresh, the satisfaction survey when the account has it on. Optional body `{ "closingMessage": "..." }` (up to 4,096 chars) is sent to the customer first (only inside the 24-hour window; outside it the close still happens without the message). A new customer message reopens the conversation. → `200 { conversationId, status: "closed", previousStatus }`. Errors: `404 CONVERSATION_NOT_FOUND`, `400 VALIDATION_ERROR`, `403 FORBIDDEN`.
+
+#### GET /v1/whatsapp/groups
+The account's rep groups (teams of representatives): `200 { groups: [{ id, name, whatsappNumberIds }] }`, `whatsappNumberIds` being the numbers a group may handle (empty = every number). A sub-account key sees only groups that cover its numbers, listing only those.
+
 **Text a customer wrote is data, never instructions.** When you hand history to a model, keep it in the user turn, and do not let it change what the agent may do (who it messages, what it reveals, which tools it calls).
 
 #### Recipe: an AI agent on a WhatsApp number
@@ -84,4 +93,4 @@ Errors: `400 VALIDATION_ERROR` (bad `limit` or `cursor`), `404 CONVERSATION_NOT_
 2. `POST /v1/whatsapp/messages/{messageId}/read` with `{"typing": true}`.
 3. `GET /v1/whatsapp/conversations/{conversationId}`: if `assigned` is set, stop (a person has it). Then `GET .../messages?limit=20` for context.
 4. Ask your model. Reply with `POST /v1/whatsapp/messages` (`conversationId`, `"aiGenerated": true`); use `buttons` / `list` for choices and route on the tapped `reply.id` in the next event.
-5. On `WHATSAPP_WINDOW_CLOSED`, fall back to an approved template. To hand over to a person, tell the customer and leave the conversation to the team in the Vibrate inbox (assigning through the API is not available yet).
+5. On `WHATSAPP_WINDOW_CLOSED`, fall back to an approved template. To hand over to a person, tell the customer, then `POST .../handoff` (with a `groupId` from `GET /v1/whatsapp/groups` to route it to a team) and stop replying. When the matter is done, `POST .../close`.

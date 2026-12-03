@@ -24,6 +24,7 @@
 | 409 | CONFLICT | same Idempotency-Key still in flight; retry shortly |
 | 400 | WHATSAPP_WINDOW_CLOSED | the customer has not written in the last 24 hours (or never): send an approved template instead (section 4.6) |
 | 400 | WHATSAPP_NUMBER_NOT_READY | the WhatsApp number is not connected to Meta yet; finish connecting it in the web app |
+| 404 | GROUP_NOT_FOUND | unknown rep group, or another account's (list them with `GET /v1/whatsapp/groups`) |
 | 404 | CONVERSATION_NOT_FOUND / WHATSAPP_MESSAGE_NOT_FOUND | unknown id, or a conversation / incoming message of a number the key may not use (section 4.6) |
 | 409 | CHATBOT_CHANGED | the chatbot was saved by someone else after you read it; read it again and reapply the change |
 | 413 | PAYLOAD_TOO_LARGE | split the batch |
